@@ -1,0 +1,228 @@
+---
+// Shared shell for the minimal, tabbed version: name + tab links on top,
+// one page per tab, contact links at the bottom.
+import '../styles/global.css'
+import { contact } from '../content/site.js'
+
+const { current } = Astro.props
+const tabs = [
+  { id: 'home', label: 'home', href: '/' },
+  { id: 'work', label: 'work', href: '/work' },
+  { id: 'projects', label: 'projects', href: '/projects' },
+]
+const description = 'Software Engineer at Stripe, helping agents pay for things.'
+const ogImage = 'https://staubman.vercel.app/og-image.png'
+const title = current === 'home' ? 'Sammy Taubman' : `${current} · Sammy Taubman`
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#162013" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Twitter (link previews) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sammy Taubman" />
+    <meta property="og:url" content="https://staubman.vercel.app/" />
+    <meta property="og:title" content="Sammy Taubman" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sammy Taubman" />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Hanuman: serif used throughout the site -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <!-- the interpunct spans stay aria-hidden so screen readers hear the
+             name, not the syllable breaks -->
+        <a class="name" href="/">
+          Sam<span aria-hidden="true">·</span>my Taub<span aria-hidden="true">·</span>man
+        </a>
+        <nav aria-label="Primary">
+          {tabs.map((tab, i) => (
+            <>
+              {i > 0 && <span class="sep" aria-hidden="true">⁄</span>}
+              <a href={tab.href} aria-current={tab.id === current ? 'page' : undefined}>{tab.label}</a>
+            </>
+          ))}
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="foot">
+        {contact.map((link, i) => (
+          <>{i > 0 && <span class="sep" aria-hidden="true">·</span>}<a href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}>{link.display}</a></>
+        ))}
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  /* one narrow column; is:global so the tab pages' markup picks it up */
+  .page {
+    max-width: 38rem;
+    margin: 0 auto;
+    padding: 4rem 1.25rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  /* undo the global section styling meant for the full-height layout */
+  .page section {
+    display: block;
+    padding: 0;
+    border-top: none;
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .top .name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--color-accent);
+  }
+
+  .top nav {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .top nav a {
+    color: var(--color-text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .top nav a:hover,
+  .top nav a[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .top nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 6px;
+  }
+
+  .page .sep {
+    color: var(--color-text-muted);
+    opacity: 0.6;
+    user-select: none;
+  }
+
+  .page main {
+    flex: 1;
+  }
+
+  /* links in text: a faint hairline underline that warms to gold */
+  .page main a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(232, 239, 230, 0.22);
+    text-underline-offset: 4px;
+  }
+
+  .page main a:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .page .prose {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 1.06em;
+    line-height: 1.7;
+  }
+
+  .entries {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .entries h2 {
+    font-size: 1em;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .entries h2 a {
+    text-decoration: none !important;
+  }
+
+  .entries .meta {
+    color: var(--color-text-muted);
+    font-size: 0.9em;
+  }
+
+  .entries .meta a {
+    color: var(--color-text-muted);
+  }
+
+  .entries p:not(.meta) {
+    margin-top: 0.2rem;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.9em;
+    color: var(--color-text-muted);
+  }
+
+  .foot a {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+  }
+
+  .foot a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .page {
+      padding-top: 2.5rem;
+      gap: 2.5rem;
+      font-size: 1rem;
+    }
+
+    .prose {
+      font-size: 1em;
+    }
+  }
+</style>

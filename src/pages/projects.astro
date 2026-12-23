@@ -1,0 +1,22 @@
+---
+import Minimal from '../layouts/Minimal.astro'
+import { projects } from '../content/projects.js'
+import { md } from '../lib/md.js'
+---
+
+<Minimal current="projects">
+  <ul class="entries" role="list">
+    {projects.map((project) => (
+      <li>
+        <h2>{project.name}</h2>
+        <p class="meta">
+          {project.stack}
+          {project.links.map((link) => (
+            <> · <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a></>
+          ))}
+        </p>
+        <p set:html={md(project.def)} />
+      </li>
+    ))}
+  </ul>
+</Minimal>
