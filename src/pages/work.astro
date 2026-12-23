@@ -1,0 +1,17 @@
+---
+import Minimal from '../layouts/Minimal.astro'
+import { roles } from '../content/roles.js'
+import { md } from '../lib/md.js'
+---
+
+<Minimal current="work">
+  <ol class="entries" role="list">
+    {roles.map((role) => (
+      <li>
+        <h2><a href={role.url} target="_blank" rel="noreferrer">{role.company}</a></h2>
+        <p class="meta">{role.title} · {role.dates.replace(' - ', ' – ')}</p>
+        <p set:html={md(role.description)} />
+      </li>
+    ))}
+  </ol>
+</Minimal>
